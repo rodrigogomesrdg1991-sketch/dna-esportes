@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DNA SPORTS Dive | Gestão de Estoque & Vendas</title>
+  <title>DNA SPORTS | Gestão de Estoque & Vendas</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,10 +16,10 @@
 
   <header class="topbar">
     <div class="brand-box">
-      <img src="assets/logo-dna.png" alt="Logo DNA Sports Dive" class="brand-logo" onerror="this.style.display='none'">
+      <img src="assets/logo-dna.png" alt="Logo DNA Sports" class="brand-logo" onerror="this.style.display='none'">
       <div>
-        <div class="brand-kicker">ENERGY DRINK • DIVE EDITION</div>
-        <h1>DNA SPORTS <span class="gold-text">Dive</span></h1>
+        <div class="brand-kicker">ENERGY DRINK • 5 EDIÇÕES ESPORTIVAS</div>
+        <h1>DNA <span class="gold-text">SPORTS</span></h1>
         <p class="slogan">"Deixe o esporte entrar no seu DNA."</p>
       </div>
     </div>
@@ -34,7 +34,7 @@
     <!-- KPIs PRINCIPAIS -->
     <section class="kpi-grid">
       <div class="card kpi-card">
-        <div class="kpi-label">Estoque Atual (Latas 250ml)</div>
+        <div class="kpi-label">Estoque Total (Latas 250ml)</div>
         <div class="kpi-value" id="kpi-estoque-un">0 un</div>
         <div class="kpi-sub" id="kpi-estoque-caixas">0 cx (12) • 0 cx (24)</div>
         <div class="stock-alert" id="stock-alert" style="display: none;">⚠️ Estoque baixo! Repor lote.</div>
@@ -59,219 +59,19 @@
       </div>
     </section>
 
+    <!-- ESTOQUE POR MODELO (VISÃO RÁPIDA) -->
+    <section class="model-stock-grid" id="model-stock-grid"></section>
+
     <!-- VITRINE DO PRODUTO + TABELA NUTRICIONAL -->
     <section class="product-section">
       <div class="card product-showcase">
         <div class="can-wrapper">
-          <div class="can-glow"></div>
-          <img src="assets/lata-dna.png" alt="Lata DNA Sports Dive 250ml" class="can-image" onerror="this.src='https://placehold.co/220x420/141414/d4af37?text=DNA+SPORTS%0ADive+250ml'">
+          <div class="can-glow" id="can-glow"></div>
+          <img src="assets/lata-dive.png" alt="Lata DNA Sports 250ml" id="can-image" class="can-image" onerror="this.src='https://placehold.co/220x420/141414/d4af37?text=DNA+SPORTS%0A250ml'">
         </div>
         <div class="product-info">
-          <span class="pill-red">LATA 250 ML • ALTA PERFORMANCE</span>
-          <h2>DNA SPORTS Dive - Energy Drink</h2>
-          <p class="product-desc">
-            Fórmula desenvolvida para foco, resistência e explosão energética dentro e fora d'água. Embalagem metálica 250 ml disponível em unidades avulsas e fardos fechados.
-          </p>
-          <div class="price-tiers">
-            <div class="tier-box">
-              <span>Unidade Avulsa</span>
-              <strong>R$ 4,88</strong>
-            </div>
-            <div class="tier-box">
-              <span>Caixa 12 Latas</span>
-              <strong>R$ 58,56</strong>
-            </div>
-            <div class="tier-box">
-              <span>Caixa 24 Latas</span>
-              <strong>R$ 117,12</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TABELA NUTRICIONAL (250 ML) -->
-      <div class="card nutrition-card">
-        <div class="card-header-row">
-          <div>
-            <span class="kpi-label">INFORMAÇÃO NUTRICIONAL</span>
-            <h3>Porção de 250 ml (1 lata)</h3>
-          </div>
-          <button type="button" class="btn btn-sm btn-outline" id="btn-edit-nutri">Editar Valores</button>
-        </div>
-
-        <table class="nutri-table" id="nutri-table">
-          <thead>
-            <tr>
-              <th>Componente</th>
-              <th class="right">Qtd. por 250ml</th>
-              <th class="right">%VD*</th>
-            </tr>
-          </thead>
-          <tbody id="nutri-tbody"></tbody>
-        </table>
-        <p class="nutri-footnote">
-          * % Valores Diários com base em uma dieta de 2.000 kcal. Não contém glúten. Alto teor de cafeína (80 mg / 250 ml).
-        </p>
-      </div>
-    </section>
-
-    <!-- OPERAÇÃO: ESTOQUE + NOVA VENDA / WHATSAPP -->
-    <section class="ops-grid">
-      <!-- CONTROLE DE ESTOQUE -->
-      <div class="card">
-        <div class="card-header-row">
-          <div>
-            <span class="kpi-label">MOVIMENTAÇÃO DE LOTE</span>
-            <h3>Entrada / Ajuste de Estoque</h3>
-          </div>
-        </div>
-
-        <form id="form-estoque" class="stack-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="est-tipo">Operação</label>
-              <select id="est-tipo">
-                <option value="entrada">+ Entrada de Lote</option>
-                <option value="saida">- Baixa / Perda / Amostra</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="est-embalagem">Formato</label>
-              <select id="est-embalagem">
-                <option value="1">Unidade Avulsa (1 lata)</option>
-                <option value="12">Caixa / Fardo (12 latas)</option>
-                <option value="24" selected>Caixa / Fardo (24 latas)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="est-qtd">Quantidade</label>
-              <input type="number" id="est-qtd" min="1" value="1" required>
-            </div>
-            <div class="form-group">
-              <label for="est-obs">Lote / Observação</label>
-              <input type="text" id="est-obs" placeholder="Ex: Lote #01 Fab. Nov/26">
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-gold full-width">Atualizar Estoque</button>
-        </form>
-
-        <div class="history-mini">
-          <h4>Últimas Movimentações de Estoque</h4>
-          <ul id="lista-estoque" class="mini-list"></ul>
-        </div>
-      </div>
-
-      <!-- REGISTRO DE VENDAS + PEDIDO WHATSAPP -->
-      <div class="card">
-        <div class="card-header-row">
-          <div>
-            <span class="kpi-label">COMERCIAL & PEDIDOS</span>
-            <h3>Registrar Venda / Pedido WhatsApp</h3>
-          </div>
-        </div>
-
-        <form id="form-venda" class="stack-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="venda-cliente">Cliente / Ponto de Venda</label>
-              <input type="text" id="venda-cliente" placeholder="Ex: Academia Atlântica / João" required>
-            </div>
-            <div class="form-group">
-              <label for="venda-status">Status</label>
-              <select id="venda-status">
-                <option value="Pago">Pago (Baixa Imediata)</option>
-                <option value="Pendente">Pedido Reservado</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row-3">
-            <div class="form-group">
-              <label for="venda-embalagem">Embalagem</label>
-              <select id="venda-embalagem">
-                <option value="1">Unidade (1 lata)</option>
-                <option value="12" selected>Caixa 12 latas</option>
-                <option value="24">Caixa 24 latas</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="venda-qtd">Qtd.</label>
-              <input type="number" id="venda-qtd" min="1" value="1" required>
-            </div>
-            <div class="form-group">
-              <label for="venda-preco-un">Preço Unit. (R$)</label>
-              <input type="number" id="venda-preco-un" step="0.01" min="0.01" value="4.88" required>
-            </div>
-          </div>
-
-          <div class="order-preview-box">
-            <div>
-              <span class="preview-label">Resumo do Pedido:</span>
-              <strong id="venda-resumo-texto">1x Caixa 12 latas (12 un)</strong>
-            </div>
-            <div class="preview-total" id="venda-total-preview">R$ 58,56</div>
-          </div>
-
-          <div class="action-buttons-row">
-            <button type="submit" class="btn btn-red">Registrar Venda</button>
-            <button type="button" class="btn btn-whatsapp" id="btn-whatsapp-pedido">
-              Enviar Pedido no WhatsApp
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- HISTÓRICO DE VENDAS -->
-    <section class="card table-card">
-      <div class="card-header-row">
-        <div>
-          <span class="kpi-label">HISTÓRICO OPERACIONAL</span>
-          <h3>Vendas & Pedidos Registrados</h3>
-        </div>
-        <button type="button" class="btn btn-sm btn-gold" id="btn-exportar-pdf">Exportar PDF</button>
-      </div>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Cliente / PDV</th>
-              <th>Formato</th>
-              <th>Total Latas</th>
-              <th>Valor Total</th>
-              <th>Status</th>
-              <th class="right">Ações</th>
-            </tr>
-          </thead>
-          <tbody id="vendas-tbody"></tbody>
-        </table>
-        <div id="vendas-empty" class="empty-msg">Nenhuma venda registrada ainda.</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL EDITAR TABELA NUTRICIONAL -->
-  <div class="modal-backdrop" id="modal-nutri">
-    <div class="modal-box">
-      <div class="modal-top">
-        <h3>Editar Tabela Nutricional (250 ml)</h3>
-        <button type="button" class="btn-close" id="btn-close-nutri">✕</button>
-      </div>
-      <form id="form-nutri-edit" class="stack-form">
-        <div id="nutri-inputs-container"></div>
-        <button type="submit" class="btn btn-gold full-width">Salvar Tabela Nutricional</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast-box" class="toast-box"></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+          <div class="model-tabs" id="model-tabs">
+            <button type="button" class="model-tab active" data-model="Dive">Dive</button>
+            <button type="button" class="model-tab" data-model="Surf">Surf</button>
+            <button type="button" class="model-tab" data-model="Skate">Skate</button>
+            <button type="button" class="model-tab" data-model="Sky Dive">Sky Dive</button
