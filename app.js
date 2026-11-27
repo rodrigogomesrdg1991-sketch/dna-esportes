@@ -1,12 +1,52 @@
 // =========================================================
-// DNA SPORTS Dive - ENERGY DRINK
+// DNA SPORTS - ENERGY DRINK (5 MODELOS)
 // Camada de Dados (localStorage agora -> Supabase na etapa final)
 // =========================================================
 
-const STORAGE_KEY = 'dna_sports_dive_v1';
+const STORAGE_KEY = 'dna_sports_5modelos_v2';
 const WHATSAPP_NUMBER = '5548991070488'; // (48) 99107-0488
 const PRECO_UNITARIO_PADRAO = 4.88;
-const ALERTA_ESTOQUE_MINIMO = 48; // 2 caixas de 24 latas
+const ALERTA_ESTOQUE_MODELO = 24; // 1 caixa de 24 latas por modelo
+
+const MODELOS = {
+  'Dive': {
+    nome: 'DNA SPORTS Dive',
+    tag: 'LATA 250 ML • DIVE EDITION',
+    cor: '#00a8e8',
+    img: 'assets/lata-dive.png',
+    desc: 'Fórmula Taurina + Inositol inspirada no mergulho para foco, fôlego e alta performance.'
+  },
+  'Surf': {
+    nome: 'DNA SPORTS Surf',
+    tag: 'LATA 250 ML • SURF EDITION',
+    cor: '#00c4b4',
+    img: 'assets/lata-surf.png',
+    desc: 'Energia leve e explosiva para manter o ritmo e o equilíbrio em qualquer onda.'
+  },
+  'Skate': {
+    nome: 'DNA SPORTS Skate',
+    tag: 'LATA 250 ML • SKATE EDITION',
+    cor: '#c026d3',
+    img: 'assets/lata-skate.png',
+    desc: 'Atitude urbana com Taurina + Inositol para reflexos rápidos e sessões intensas.'
+  },
+  'Sky Dive': {
+    nome: 'DNA SPORTS Sky Dive',
+    tag: 'LATA 250 ML • SKY DIVE EDITION',
+    cor: '#f97316',
+    img: 'assets/lata-skydive.png',
+    desc: 'Adrenalina nas alturas com máxima concentração e resposta imediata.'
+  },
+  'Aero': {
+    nome: 'DNA SPORTS Aero',
+    tag: 'LATA 250 ML • AERO EDITION',
+    cor: '#ef4444',
+    img: 'assets/lata-aero.png',
+    desc: 'Potência máxima para esportes aéreos, precisão e resistência extrema.'
+  }
+};
+
+const LISTA_MODELOS = Object.keys(MODELOS);
 
 const TABELA_NUTRI_PADRAO = [
   { nome: 'Valor Energético', qtd: '112 kcal', vd: '6%' },
@@ -15,6 +55,7 @@ const TABELA_NUTRI_PADRAO = [
   { nome: 'Sódio', qtd: '165 mg', vd: '7%' },
   { nome: 'Cafeína', qtd: '80 mg', vd: '**' },
   { nome: 'Taurina', qtd: '1.000 mg', vd: '**' },
+  { nome: 'Inositol', qtd: '50 mg', vd: '**' },
   { nome: 'Vitamina B3 (Niacina)', qtd: '16 mg', vd: '100%' },
   { nome: 'Vitamina B5', qtd: '5,0 mg', vd: '100%' },
   { nome: 'Vitamina B6', qtd: '1,3 mg', vd: '100%' },
@@ -24,21 +65,29 @@ const TABELA_NUTRI_PADRAO = [
 const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const byId = (id) => document.getElementById(id);
 
+let modeloAtivoVitrine = 'Dive';
 let db = loadState();
 
 function loadState() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.estoque) return parsed;
     } catch (e) {
       console.error('Erro ao ler localStorage:', e);
     }
   }
   return {
-    estoqueUnidades: 240, // Lote inicial de demonstração (10 cx de 24)
+    estoque: {
+      'Dive': 48,
+      'Surf': 48,
+      'Skate': 48,
+      'Sky Dive': 48,
+      'Aero': 48
+    },
     movimentacoes: [
-      { id: 1, data: new Date().toLocaleDateString('pt-BR'), tipo: 'entrada', unidades: 240, obs: 'Lote Inicial (10x Cx 24)' }
+      { id: 1, data: new Date().toLocaleDateString('pt-BR'), modelo: 'Todos', tipo: 'entrada', unidades: 240, obs: 'Lote Inicial (2x Cx 24 por modelo)' }
     ],
     vendas: [],
     nutricional: JSON.parse(JSON.stringify(TABELA_NUTRI_PADRAO))
@@ -47,6 +96,10 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+function getEstoqueTotal() {
+  return LISTA_MODELOS.reduce((acc, m) => acc + (db.estoque[m] || 0), 0);
 }
 
 function showToast(msg) {
@@ -63,6 +116,8 @@ function showToast(msg) {
 // =========================================================
 function renderAll() {
   renderKPIs();
+  renderModelStockGrid();
+  renderShowcase(modeloAtivoVitrine);
   renderNutricional();
   renderMovimentacoes();
   renderVendas();
@@ -70,15 +125,21 @@ function renderAll() {
 }
 
 function renderKPIs() {
-  const un = db.estoqueUnidades;
+  const un = getEstoqueTotal();
   const cx12 = Math.floor(un / 12);
   const cx24 = Math.floor(un / 24);
 
   byId('kpi-estoque-un').textContent = `${un} un`;
   byId('kpi-estoque-caixas').textContent = `${cx12} cx (12) • ${cx24} cx (24)`;
 
+  const modelosBaixos = LISTA_MODELOS.filter(m => (db.estoque[m] || 0) <= ALERTA_ESTOQUE_MODELO);
   const alertEl = byId('stock-alert');
-  alertEl.style.display = un <= ALERTA_ESTOQUE_MINIMO ? 'block' : 'none';
+  if (modelosBaixos.length > 0) {
+    alertEl.style.display = 'block';
+    alertEl.textContent = `⚠️ Repor: ${modelosBaixos.join(', ')}`;
+  } else {
+    alertEl.style.display = 'none';
+  }
 
   const vendasPagas = db.vendas.filter(v => v.status === 'Pago');
   const totalUnVendidas = vendasPagas.reduce((acc, v) => acc + v.totalLatas, 0);
@@ -89,6 +150,60 @@ function renderKPIs() {
   byId('kpi-faturamento').textContent = fmtBRL.format(faturamento);
   byId('kpi-valor-estoque').textContent = fmtBRL.format(un * PRECO_UNITARIO_PADRAO);
 }
+
+function renderModelStockGrid() {
+  const grid = byId('model-stock-grid');
+  grid.innerHTML = '';
+
+  LISTA_MODELOS.forEach(m => {
+    const info = MODELOS[m];
+    const qtd = db.estoque[m] || 0;
+    const isBaixo = qtd <= ALERTA_ESTOQUE_MODELO;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'model-stock-chip' + (modeloAtivoVitrine === m ? ' active' : '');
+    card.style.borderLeftColor = info.cor;
+    card.innerHTML = `
+      <span class="chip-name">${m}</span>
+      <strong class="chip-qty" style="color:${isBaixo ? '#f87171' : '#f4f4f6'}">${qtd} un</strong>
+      <span class="chip-sub">${Math.floor(qtd / 24)} cx(24) • ${Math.floor(qtd / 12)} cx(12)</span>
+    `;
+    card.addEventListener('click', () => {
+      modeloAtivoVitrine = m;
+      renderModelStockGrid();
+      renderShowcase(m);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderShowcase(modelo) {
+  const info = MODELOS[modelo] || MODELOS['Dive'];
+  const imgEl = byId('can-image');
+  imgEl.src = info.img;
+  imgEl.alt = `${info.nome} 250ml`;
+
+  byId('product-pill').textContent = info.tag;
+  byId('product-title').textContent = `${info.nome} - Energy Drink`;
+  byId('product-desc').textContent = info.desc;
+
+  const glowEl = byId('can-glow');
+  if (glowEl) {
+    glowEl.style.background = `radial-gradient(circle, ${info.cor}66, rgba(212,175,55,0.18), transparent 70%)`;
+  }
+
+  document.querySelectorAll('.model-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.model === modelo);
+  });
+}
+
+document.querySelectorAll('.model-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    modeloAtivoVitrine = btn.dataset.model;
+    renderModelStockGrid();
+    renderShowcase(modeloAtivoVitrine);
+  });
+});
 
 function renderNutricional() {
   const tbody = byId('nutri-tbody');
@@ -111,8 +226,9 @@ function renderMovimentacoes() {
     const li = document.createElement('li');
     const sinal = m.tipo === 'entrada' ? '+' : '-';
     const cor = m.tipo === 'entrada' ? '#4ade80' : '#f87171';
+    const tagModelo = m.modelo ? `[${m.modelo}] ` : '';
     li.innerHTML = `
-      <span>${m.data} • ${m.obs || (m.tipo === 'entrada' ? 'Entrada' : 'Saída')}</span>
+      <span>${m.data} • <strong>${tagModelo}</strong>${m.obs || (m.tipo === 'entrada' ? 'Entrada' : 'Saída')}</span>
       <strong style="color:${cor}">${sinal}${m.unidades} un</strong>
     `;
     ul.appendChild(li);
@@ -137,10 +253,12 @@ function renderVendas() {
     const btnPagoHtml = isPendente
       ? `<button class="btn btn-sm btn-gold" onclick="marcarComoPago(${v.id})" title="Confirmar pagamento">Marcar Pago</button>`
       : '';
+    const corModelo = (MODELOS[v.modelo] && MODELOS[v.modelo].cor) || '#d4af37';
 
     tr.innerHTML = `
       <td>${v.data}</td>
       <td><strong>${v.cliente}</strong></td>
+      <td><span class="model-dot" style="background:${corModelo}"></span>${v.modelo}</td>
       <td>${v.qtd}x ${v.formatoLabel}</td>
       <td>${v.totalLatas} un</td>
       <td><strong>${fmtBRL.format(v.valorTotal)}</strong></td>
@@ -163,7 +281,7 @@ window.marcarComoPago = function(id) {
   venda.status = 'Pago';
   saveState();
   renderAll();
-  showToast(`Pedido de ${venda.cliente} marcado como Pago!`);
+  showToast(`Pedido de ${venda.cliente} (${venda.modelo}) marcado como Pago!`);
 };
 
 // =========================================================
@@ -171,6 +289,7 @@ window.marcarComoPago = function(id) {
 // =========================================================
 byId('form-estoque').addEventListener('submit', (e) => {
   e.preventDefault();
+  const modelo = byId('est-modelo').value;
   const tipo = byId('est-tipo').value;
   const fator = parseInt(byId('est-embalagem').value, 10);
   const qtd = parseInt(byId('est-qtd').value, 10);
@@ -178,25 +297,28 @@ byId('form-estoque').addEventListener('submit', (e) => {
 
   if (isNaN(qtd) || qtd <= 0) return;
   const totalUnidades = fator * qtd;
+  const saldoModelo = db.estoque[modelo] || 0;
 
-  if (tipo === 'saida' && totalUnidades > db.estoqueUnidades) {
-    showToast('Estoque insuficiente para essa baixa.');
+  if (tipo === 'saida' && totalUnidades > saldoModelo) {
+    showToast(`Estoque insuficiente de ${modelo}! Disponível: ${saldoModelo} latas.`);
     return;
   }
 
-  db.estoqueUnidades += tipo === 'entrada' ? totalUnidades : -totalUnidades;
+  db.estoque[modelo] = saldoModelo + (tipo === 'entrada' ? totalUnidades : -totalUnidades);
   db.movimentacoes.unshift({
     id: Date.now(),
     data: new Date().toLocaleDateString('pt-BR'),
+    modelo,
     tipo,
     unidades: totalUnidades,
     obs: obs || `${qtd}x ${fator === 1 ? 'Unidade' : `Caixa ${fator}`}`
   });
 
   byId('est-obs').value = '';
+  modeloAtivoVitrine = modelo;
   saveState();
   renderAll();
-  showToast(`Estoque atualizado (${tipo === 'entrada' ? '+' : '-'}${totalUnidades} latas)!`);
+  showToast(`Estoque ${modelo} atualizado (${tipo === 'entrada' ? '+' : '-'}${totalUnidades} latas)!`);
 });
 
 // =========================================================
@@ -205,6 +327,7 @@ byId('form-estoque').addEventListener('submit', (e) => {
 function getOrderFormValues() {
   const cliente = byId('venda-cliente').value.trim() || 'Cliente Balcão';
   const status = byId('venda-status').value;
+  const modelo = byId('venda-modelo').value;
   const fator = parseInt(byId('venda-embalagem').value, 10);
   const qtd = parseInt(byId('venda-qtd').value, 10) || 1;
   const precoUn = parseFloat(byId('venda-preco-un').value) || PRECO_UNITARIO_PADRAO;
@@ -213,32 +336,41 @@ function getOrderFormValues() {
   const totalLatas = fator * qtd;
   const valorTotal = totalLatas * precoUn;
 
-  return { cliente, status, fator, qtd, precoUn, formatoLabel, totalLatas, valorTotal };
+  return { cliente, status, modelo, fator, qtd, precoUn, formatoLabel, totalLatas, valorTotal };
 }
 
 function updateOrderPreview() {
-  const { qtd, formatoLabel, totalLatas, valorTotal } = getOrderFormValues();
-  byId('venda-resumo-texto').textContent = `${qtd}x ${formatoLabel} (${totalLatas} un)`;
+  const { modelo, qtd, formatoLabel, totalLatas, valorTotal } = getOrderFormValues();
+  byId('venda-resumo-texto').textContent = `${modelo} • ${qtd}x ${formatoLabel} (${totalLatas} un)`;
   byId('venda-total-preview').textContent = fmtBRL.format(valorTotal);
 }
 
-['venda-embalagem', 'venda-qtd', 'venda-preco-un'].forEach(id => {
-  byId(id).addEventListener('input', updateOrderPreview);
+['venda-modelo', 'venda-embalagem', 'venda-qtd', 'venda-preco-un'].forEach(id => {
+  byId(id).addEventListener('input', () => {
+    if (id === 'venda-modelo') {
+      modeloAtivoVitrine = byId('venda-modelo').value;
+      renderModelStockGrid();
+      renderShowcase(modeloAtivoVitrine);
+    }
+    updateOrderPreview();
+  });
 });
 
 byId('form-venda').addEventListener('submit', (e) => {
   e.preventDefault();
   const order = getOrderFormValues();
+  const saldoModelo = db.estoque[order.modelo] || 0;
 
-  if (order.totalLatas > db.estoqueUnidades) {
-    showToast(`Estoque insuficiente! Disponível: ${db.estoqueUnidades} latas.`);
+  if (order.totalLatas > saldoModelo) {
+    showToast(`Estoque insuficiente de ${order.modelo}! Disponível: ${saldoModelo} latas.`);
     return;
   }
 
-  db.estoqueUnidades -= order.totalLatas;
+  db.estoque[order.modelo] = saldoModelo - order.totalLatas;
   db.movimentacoes.unshift({
     id: Date.now() + 1,
     data: new Date().toLocaleDateString('pt-BR'),
+    modelo: order.modelo,
     tipo: 'saida',
     unidades: order.totalLatas,
     obs: `Venda: ${order.cliente}`
@@ -253,17 +385,17 @@ byId('form-venda').addEventListener('submit', (e) => {
   byId('venda-cliente').value = '';
   saveState();
   renderAll();
-  showToast('Venda registrada e estoque atualizado!');
+  showToast(`Venda de ${order.modelo} registrada!`);
 });
 
 window.excluirVenda = function(id) {
   const venda = db.vendas.find(v => v.id === id);
   if (!venda) return;
-  db.estoqueUnidades += venda.totalLatas;
+  db.estoque[venda.modelo] = (db.estoque[venda.modelo] || 0) + venda.totalLatas;
   db.vendas = db.vendas.filter(v => v.id !== id);
   saveState();
   renderAll();
-  showToast('Venda estornada e latas devolvidas ao estoque.');
+  showToast(`Venda estornada e ${venda.totalLatas} latas de ${venda.modelo} devolvidas.`);
 };
 
 // =========================================================
@@ -271,9 +403,10 @@ window.excluirVenda = function(id) {
 // =========================================================
 function abrirWhatsAppComPedido(order) {
   const texto = [
-    `*PEDIDO - DNA SPORTS Dive (Energy Drink 250ml)* ⚡🤿`,
+    `*PEDIDO - DNA SPORTS ${order.modelo} (Energy Drink 250ml)* ⚡`,
     `-----------------------------------`,
     `*Cliente / PDV:* ${order.cliente}`,
+    `*Modelo:* DNA SPORTS ${order.modelo}`,
     `*Item:* ${order.qtd}x ${order.formatoLabel}`,
     `*Total de Latas:* ${order.totalLatas} unidades`,
     `*Valor Unitário:* ${fmtBRL.format(order.precoUn)}`,
@@ -364,7 +497,7 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
   const dataHoje = new Date().toLocaleDateString('pt-BR');
   const horaAgora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-  const un = db.estoqueUnidades;
+  const un = getEstoqueTotal();
   const cx12 = Math.floor(un / 12);
   const cx24 = Math.floor(un / 24);
   const vendasPagas = db.vendas.filter(v => v.status === 'Pago');
@@ -393,13 +526,13 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
     doc.setTextColor(217, 38, 38);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.text('ENERGY DRINK • LATA 250 ML • DIVE EDITION', textStartX, 12);
+    doc.text('ENERGY DRINK • LATA 250 ML • LINHA COMPLETA (5 MODELOS)', textStartX, 12);
 
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(18);
-    doc.text('DNA SPORTS', textStartX, 20);
+    doc.text('DNA', textStartX, 20);
     doc.setTextColor(212, 175, 55);
-    doc.text('Dive', textStartX + 43, 20);
+    doc.text('SPORTS', textStartX + 16, 20);
 
     doc.setTextColor(180, 185, 195);
     doc.setFont('helvetica', 'italic');
@@ -408,7 +541,7 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.text('WhatsApp Comercial: (48) 99107-0488 | Emitido em ' + dataHoje + ' às ' + horaAgora + ' | Pág. ' + paginaAtual, textStartX, 32.5);
+    doc.text('WhatsApp: (48) 99107-0488 | Emitido em ' + dataHoje + ' às ' + horaAgora + ' | Pág. ' + paginaAtual, textStartX, 32.5);
 
     if (logoBase64 && doc.setGState) {
       doc.saveGraphicsState();
@@ -424,7 +557,7 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(120, 125, 135);
-    doc.text('DNA SPORTS Dive - Energy Drink 250ml • Documento Operacional de Estoque e Vendas', 14, 288);
+    doc.text('DNA SPORTS - Energy Drink 250ml • Relatório Operacional de Estoque e Vendas', 14, 288);
     doc.text('Valor Unitário Base: R$ 4,88', 196, 288, { align: 'right' });
   }
 
@@ -437,30 +570,10 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
   doc.text('RESUMO OPERACIONAL & FINANCEIRO', 14, 48);
 
   const cards = [
-    {
-      titulo: 'ESTOQUE ATUAL',
-      valor: un + ' latas',
-      sub: cx12 + ' cx (12) • ' + cx24 + ' cx (24)',
-      corBorda: [212, 175, 55]
-    },
-    {
-      titulo: 'TOTAL VENDIDO (PAGO)',
-      valor: totalUnVendidas + ' latas',
-      sub: vendasPagas.length + ' pedido(s) confirmado(s)',
-      corBorda: [217, 38, 38]
-    },
-    {
-      titulo: 'FATURAMENTO PAGO',
-      valor: fmtBRL.format(faturamento),
-      sub: aReceber > 0 ? 'A receber: ' + fmtBRL.format(aReceber) : 'Sem pendências',
-      corBorda: [34, 197, 94]
-    },
-    {
-      titulo: 'VALOR EM ESTOQUE',
-      valor: fmtBRL.format(un * PRECO_UNITARIO_PADRAO),
-      sub: 'Potencial a R$ 4,88 / un',
-      corBorda: [15, 17, 22]
-    }
+    { titulo: 'ESTOQUE TOTAL', valor: un + ' latas', sub: cx12 + ' cx(12) • ' + cx24 + ' cx(24)', corBorda: [212, 175, 55] },
+    { titulo: 'VENDIDO (PAGO)', valor: totalUnVendidas + ' latas', sub: vendasPagas.length + ' pedido(s)', corBorda: [217, 38, 38] },
+    { titulo: 'FATURAMENTO PAGO', valor: fmtBRL.format(faturamento), sub: aReceber > 0 ? 'A receber: ' + fmtBRL.format(aReceber) : 'Sem pendências', corBorda: [34, 197, 94] },
+    { titulo: 'VALOR EM ESTOQUE', valor: fmtBRL.format(un * PRECO_UNITARIO_PADRAO), sub: 'Base R$ 4,88 / un', corBorda: [15, 17, 22] }
   ];
 
   cards.forEach((c, i) => {
@@ -468,27 +581,35 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
     const yCard = 52;
     doc.setFillColor(248, 249, 251);
     doc.setDrawColor(225, 228, 234);
-    doc.roundedRect(x, yCard, 43.5, 24, 2, 2, 'FD');
-
+    doc.roundedRect(x, yCard, 43.5, 22, 2, 2, 'FD');
     doc.setFillColor(...c.corBorda);
-    doc.rect(x, yCard, 1.8, 24, 'F');
+    doc.rect(x, yCard, 1.8, 22, 'F');
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(6.5);
     doc.setTextColor(110, 115, 125);
-    doc.text(c.titulo, x + 4, yCard + 6);
+    doc.text(c.titulo, x + 4, yCard + 5.5);
 
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(15, 17, 22);
-    doc.text(c.valor, x + 4, yCard + 13.5);
+    doc.text(c.valor, x + 4, yCard + 12.5);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.5);
     doc.setTextColor(100, 105, 115);
-    doc.text(c.sub, x + 4, yCard + 19.5);
+    doc.text(c.sub, x + 4, yCard + 18);
   });
 
-  let y = 88;
+  // Faixa de Estoque por Modelo
+  doc.setFillColor(244, 245, 248);
+  doc.roundedRect(14, 78, 182, 10, 1.5, 1.5, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(30, 34, 42);
+  const resumoModelos = LISTA_MODELOS.map(m => m + ': ' + (db.estoque[m] || 0) + ' un').join('   |   ');
+  doc.text('ESTOQUE POR MODELO:  ' + resumoModelos, 17, 84.3);
+
+  let y = 98;
   doc.setTextColor(20, 22, 28);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
@@ -500,13 +621,14 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
     doc.rect(14, posY, 182, 8, 'F');
     doc.setTextColor(212, 175, 55);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text('DATA', 17, posY + 5.3);
-    doc.text('CLIENTE / PONTO DE VENDA', 40, posY + 5.3);
-    doc.text('FORMATO', 102, posY + 5.3);
-    doc.text('LATAS', 138, posY + 5.3);
-    doc.text('VALOR TOTAL', 155, posY + 5.3);
-    doc.text('STATUS', 181, posY + 5.3);
+    doc.setFontSize(7.5);
+    doc.text('DATA', 16, posY + 5.3);
+    doc.text('CLIENTE / PDV', 36, posY + 5.3);
+    doc.text('MODELO', 84, posY + 5.3);
+    doc.text('FORMATO', 107, posY + 5.3);
+    doc.text('LATAS', 140, posY + 5.3);
+    doc.text('TOTAL', 156, posY + 5.3);
+    doc.text('STATUS', 180, posY + 5.3);
     return posY + 8;
   }
 
@@ -536,31 +658,32 @@ byId('btn-exportar-pdf').addEventListener('click', async () => {
       doc.line(14, y + 8, 196, y + 8);
 
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
+      doc.setFontSize(7.5);
       doc.setTextColor(40, 44, 52);
-      doc.text(String(v.data), 17, y + 5.3);
+      doc.text(String(v.data), 16, y + 5.3);
 
       doc.setFont('helvetica', 'bold');
-      const clienteTexto = v.cliente.length > 30 ? v.cliente.slice(0, 29) + '…' : v.cliente;
-      doc.text(clienteTexto, 40, y + 5.3);
+      const clienteTexto = v.cliente.length > 23 ? v.cliente.slice(0, 22) + '…' : v.cliente;
+      doc.text(clienteTexto, 36, y + 5.3);
 
       doc.setFont('helvetica', 'normal');
-      doc.text(v.qtd + 'x ' + v.formatoLabel, 102, y + 5.3);
-      doc.text(v.totalLatas + ' un', 138, y + 5.3);
+      doc.text(String(v.modelo || 'Dive'), 84, y + 5.3);
+      doc.text(v.qtd + 'x ' + v.formatoLabel, 107, y + 5.3);
+      doc.text(v.totalLatas + ' un', 140, y + 5.3);
 
       doc.setFont('helvetica', 'bold');
-      doc.text(fmtBRL.format(v.valorTotal), 155, y + 5.3);
+      doc.text(fmtBRL.format(v.valorTotal), 156, y + 5.3);
 
       const isPago = v.status === 'Pago';
       doc.setTextColor(isPago ? 22 : 180, isPago ? 163 : 100, isPago ? 74 : 10);
-      doc.text(v.status.toUpperCase(), 181, y + 5.3);
+      doc.text(v.status.toUpperCase(), 180, y + 5.3);
 
       y += 8;
     });
   }
 
   desenharRodape();
-  doc.save('DNA_SPORTS_Dive_Relatorio_' + dataHoje.replace(/\//g, '-') + '.pdf');
+  doc.save('DNA_SPORTS_Relatorio_' + dataHoje.replace(/\//g, '-') + '.pdf');
   showToast('Relatório PDF executivo gerado!');
 });
 
@@ -571,5 +694,4 @@ byId('btn-reset-demo').addEventListener('click', () => {
   showToast('Dados de demonstração restaurados.');
 });
 
-// Inicializar
 document.addEventListener('DOMContentLoaded', renderAll);
