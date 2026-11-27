@@ -572,3 +572,102 @@ td {
   .product-showcase { flex-direction: column; text-align: center; }
   .price-tiers, .form-row, .form-row-3, .action-buttons-row { grid-template-columns: 1fr; }
 }
+/* =========================================================
+   5 MODELOS: CHIPS DE ESTOQUE & ABAS DA VITRINE
+   ========================================================= */
+.model-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.model-stock-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+  font-family: inherit;
+}
+
+.model-stock-chip:hover {
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+
+.model-stock-chip.active {
+  background: var(--surface-2);
+  border-color: rgba(212, 175, 55, 0.5);
+}
+
+.chip-name {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.chip-qty {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 4px 0 2px;
+}
+
+.chip-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.model-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.model-tab {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.model-tab.active, .model-tab:hover {
+  color: #0b0c0e;
+  background: var(--gold-gradient);
+  border-color: transparent;
+}
+
+.model-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .model-stock-grid { grid-template-columns: repeat(2, 1fr); }
+}
