@@ -132,7 +132,12 @@ function renderVendas() {
 
   db.vendas.forEach(v => {
     const tr = document.createElement('tr');
-    const badgeClass = v.status === 'Pago' ? 'status-pago' : 'status-pendente';
+    const isPendente = v.status === 'Pendente';
+    const badgeClass = isPendente ? 'status-pendente' : 'status-pago';
+    const btnPagoHtml = isPendente
+      ? `<button class="btn btn-sm btn-gold" onclick="marcarComoPago(${v.id})" title="Confirmar pagamento">Marcar Pago</button>`
+      : '';
+
     tr.innerHTML = `
       <td>${v.data}</td>
       <td><strong>${v.cliente}</strong></td>
@@ -141,13 +146,25 @@ function renderVendas() {
       <td><strong>${fmtBRL.format(v.valorTotal)}</strong></td>
       <td><span class="status-pill ${badgeClass}">${v.status}</span></td>
       <td class="right">
-        <button class="btn btn-sm btn-outline" onclick="enviarPedidoExistenteWhatsApp(${v.id})" title="Enviar no WhatsApp">WhatsApp</button>
-        <button class="btn btn-sm btn-outline" onclick="excluirVenda(${v.id})" style="color:#f87171;">Excluir</button>
+        <div class="row-actions">
+          ${btnPagoHtml}
+          <button class="btn btn-sm btn-outline" onclick="enviarPedidoExistenteWhatsApp(${v.id})" title="Enviar no WhatsApp">WhatsApp</button>
+          <button class="btn btn-sm btn-outline" onclick="excluirVenda(${v.id})" style="color:#f87171;">Excluir</button>
+        </div>
       </td>
     `;
     tbody.appendChild(tr);
   });
 }
+
+window.marcarComoPago = function(id) {
+  const venda = db.vendas.find(v => v.id === id);
+  if (!venda) return;
+  venda.status = 'Pago';
+  saveState();
+  renderAll();
+  showToast(`Pedido de ${venda.cliente} marcado como Pago!`);
+};
 
 // =========================================================
 // MOVIMENTAÇÃO DE ESTOQUE
@@ -318,8 +335,65 @@ byId('form-nutri-edit').addEventListener('submit', (e) => {
 });
 
 // =========================================================
-// EXPORTAR CSV E RESET
+// EXPORTAR PDF, CSV E RESET
 // =========================================================
+byId('btn-exportar-pdf').addEventListener('click', () => {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showToast('Biblioteca PDF não carregou. Verifique a conexão.');
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const dataHoje = new Date().toLocaleDateString('pt-BR');
+
+  const un = db.estoqueUnidades;
+  const cx12 = Math.floor(un / 12);
+  const cx24 = Math.floor(un / 24);
+  const vendasPagas = db.vendas.filter(v => v.status === 'Pago');
+  const totalUnVendidas = vendasPagas.reduce((acc, v) => acc + v.totalLatas, 0);
+  const faturamento = vendasPagas.reduce((acc, v) => acc + v.valorTotal, 0);
+
+  // Cabeçalho
+  doc.setFontSize(16);
+  doc.text('DNA SPORTS Dive - Relatório Operacional (250 ml)', 14, 18);
+  doc.setFontSize(10);
+  doc.text(`Emitido em: ${dataHoje} | WhatsApp: (48) 99107-0488 | Preço Base: R$ 4,88/un`, 14, 25);
+
+  // Resumo / KPIs
+  doc.setFontSize(12);
+  doc.text('Resumo de Estoque e Vendas', 14, 36);
+  doc.setFontSize(10);
+  doc.text(`Estoque Atual: ${un} latas (${cx12} cx de 12 • ${cx24} cx de 24)`, 14, 43);
+  doc.text(`Total Vendido (Pago): ${totalUnVendidas} latas`, 14, 49);
+  doc.text(`Faturamento Confirmado: ${fmtBRL.format(faturamento)}`, 14, 55);
+  doc.text(`Valor Potencial em Estoque: ${fmtBRL.format(un * PRECO_UNITARIO_PADRAO)}`, 14, 61);
+
+  // Listagem de Vendas
+  let y = 74;
+  doc.setFontSize(12);
+  doc.text('Histórico de Vendas e Pedidos', 14, y);
+  y += 8;
+  doc.setFontSize(9);
+
+  if (db.vendas.length === 0) {
+    doc.text('Nenhuma venda registrada até o momento.', 14, y);
+  } else {
+    db.vendas.forEach((v, idx) => {
+      if (y > 275) {
+        doc.addPage();
+        y = 20;
+      }
+      const linha = `${idx + 1}. [${v.data}] ${v.cliente} — ${v.qtd}x ${v.formatoLabel} (${v.totalLatas} un) | ${fmtBRL.format(v.valorTotal)} | ${v.status}`;
+      doc.text(linha, 14, y);
+      y += 6;
+    });
+  }
+
+  doc.save(`relatorio_dna_sports_dive_${dataHoje.replace(/\//g, '-')}.pdf`);
+  showToast('Relatório PDF gerado com sucesso!');
+});
+
 byId('btn-exportar-csv').addEventListener('click', () => {
   if (db.vendas.length === 0) {
     showToast('Nenhuma venda para exportar.');
