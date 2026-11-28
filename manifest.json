@@ -1,1 +1,21 @@
 
+{
+  "name": "DNA SPORTS - Gestão & Vendas",
+  "short_name": "DNA SPORTS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    {
+      "src": "assets/logo-dna.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/logo-dna.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
