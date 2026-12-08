@@ -670,7 +670,7 @@ td {
 
 .skipper-clock {
   /* Ajuste o tamanho do relógio aqui */
-  --sk-size: 130px;
+  --sk-size: 80px;
 
   /* Variáveis padrão: Dark Mode */
   --sk-dial-bg: #10131a;
