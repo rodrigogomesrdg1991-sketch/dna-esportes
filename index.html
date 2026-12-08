@@ -30,13 +30,12 @@
     </div>
 
     <div class="header-actions">
-      <!-- COMPONENTE RELÓGIO ANALÓGICO SKIPPER + TEMA -->
-<div class="skipper-header-widget" aria-label="Relógio analógico em tempo real">
-  <div class="skipper-clock" title="Horário local em tempo real">
+<!-- COMPONENTE RELÓGIO ANALÓGICO SKIPPER (CLIQUE PARA TROCAR O TEMA) -->
+<div class="skipper-header-widget">
+  <button type="button" class="skipper-clock" id="btn-toggle-theme" title="Clique no relógio para alternar o tema" aria-label="Alternar tema Claro e Escuro">
     <svg class="skipper-svg" viewBox="0 0 128 120" role="img" aria-labelledby="skipper-title">
       <title id="skipper-title">Relógio Cronógrafo Carrera Skipper</title>
       <defs>
-        <!-- Gradiente metálico Ouro Rosé / Bronze -->
         <linearGradient id="skipper-rose-gold" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#f3d4b0" />
           <stop offset="35%" stop-color="#c98e58" />
@@ -44,14 +43,12 @@
           <stop offset="100%" stop-color="#e4b584" />
         </linearGradient>
 
-        <!-- Brilho interno do bisel -->
         <linearGradient id="skipper-bezel-inner" x1="100%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#7a4923" />
           <stop offset="50%" stop-color="#e5b887" />
           <stop offset="100%" stop-color="#5e3618" />
         </linearGradient>
 
-        <!-- Reflexo sutil do vidro safira -->
         <linearGradient id="skipper-glass" x1="0%" y1="0%" x2="80%" y2="80%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
           <stop offset="45%" stop-color="#ffffff" stop-opacity="0.02" />
@@ -59,45 +56,36 @@
         </linearGradient>
       </defs>
 
-      <!-- Botões laterais do cronógrafo (2h e 4h) e Coroa (3h) -->
+      <!-- Botões laterais do cronógrafo e Coroa -->
       <g class="skipper-pushers">
         <rect x="110" y="55.5" width="7.5" height="9" rx="2" fill="url(#skipper-rose-gold)" transform="rotate(-32 60 60)" />
         <rect x="110" y="55.5" width="7.5" height="9" rx="2" fill="url(#skipper-rose-gold)" transform="rotate(32 60 60)" />
         <rect x="111" y="53" width="8.5" height="14" rx="2.5" fill="url(#skipper-rose-gold)" />
-        <!-- Ranhuras da coroa -->
         <line x1="114" y1="54.5" x2="114" y2="65.5" stroke="#5e3618" stroke-width="0.9" opacity="0.6" />
         <line x1="116.8" y1="54.5" x2="116.8" y2="65.5" stroke="#5e3618" stroke-width="0.9" opacity="0.6" />
       </g>
 
-      <!-- Caixa externa e Bisel -->
+      <!-- Caixa e Bisel -->
       <circle cx="60" cy="60" r="53" fill="url(#skipper-rose-gold)" />
       <circle cx="60" cy="60" r="48.5" fill="url(#skipper-bezel-inner)" />
 
-      <!-- Mostrador principal (reage ao Dark/Light Mode via CSS) -->
+      <!-- Mostrador -->
       <circle cx="60" cy="60" r="46" class="skipper-dial-bg" />
       <circle cx="60" cy="60" r="43.5" class="skipper-chapter-ring" fill="none" stroke-width="0.8" />
-
-      <!-- Escala perimetral e índices (populados via JS para precisão) -->
       <g id="skipper-ticks"></g>
-
-      <!-- Detalhe de marcação discreto às 12h -->
       <text x="60" y="34" text-anchor="middle" class="skipper-brand-label">CHRONO</text>
 
-      <!-- Submostrador às 3h: Contador de Regata Tricolor (Skipper) -->
+      <!-- Submostrador 3h (Regata Tricolor) -->
       <g class="skipper-subdial-right">
         <circle cx="80.5" cy="60" r="12" class="skipper-subdial-rim" stroke-width="0.9" />
-        <!-- Setor 1: Verde-água / Teal (0-5 min) -->
         <path d="M 80.5 60 L 80.5 48.8 A 11.2 11.2 0 0 1 90.2 65.6 Z" fill="#0d8a8a" opacity="0.92" />
-        <!-- Setor 2: Laranja Regata (5-10 min) -->
         <path d="M 80.5 60 L 90.2 65.6 A 11.2 11.2 0 0 1 70.8 65.6 Z" fill="#f05a28" opacity="0.95" />
-        <!-- Setor 3: Azul Marinho Profundo (10-15 min) -->
         <path d="M 80.5 60 L 70.8 65.6 A 11.2 11.2 0 0 1 80.5 48.8 Z" fill="#17375e" opacity="0.95" />
-        <!-- Ponteiro funcional (acompanha ciclos de 15 min) -->
         <line id="skipper-sub-regatta" x1="80.5" y1="62" x2="80.5" y2="51" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" />
         <circle cx="80.5" cy="60" r="1.6" fill="url(#skipper-rose-gold)" />
       </g>
 
-      <!-- Submostrador às 9h: Auxiliar 12h -->
+      <!-- Submostrador 9h -->
       <g class="skipper-subdial-left">
         <circle cx="39.5" cy="60" r="12" class="skipper-subdial-bg" stroke-width="0.9" />
         <line x1="39.5" y1="49.5" x2="39.5" y2="51.8" class="skipper-sub-tick" />
@@ -108,47 +96,31 @@
         <circle cx="39.5" cy="60" r="1.6" fill="url(#skipper-rose-gold)" />
       </g>
 
-      <!-- Janela de Data às 6h -->
+      <!-- Janela de Data 6h -->
       <g class="skipper-date-window">
         <rect x="53.5" y="81.5" width="13" height="10.5" rx="1.6" class="skipper-date-box" stroke-width="0.9" />
         <text id="skipper-date-text" x="60" y="89.2" text-anchor="middle" class="skipper-date-text">--</text>
       </g>
 
-      <!-- Ponteiro de Horas -->
+      <!-- Ponteiros -->
       <g id="skipper-hand-hour">
         <polygon points="58.2,64 61.8,64 61.1,33.5 60,31 58.9,33.5" fill="url(#skipper-rose-gold)" />
         <line x1="60" y1="54" x2="60" y2="35" class="skipper-hand-lume" stroke-width="1.3" stroke-linecap="round" />
       </g>
-
-      <!-- Ponteiro de Minutos -->
       <g id="skipper-hand-minute">
         <polygon points="58.6,65 61.4,65 60.9,21.5 60,19 59.1,21.5" fill="url(#skipper-rose-gold)" />
         <line x1="60" y1="54" x2="60" y2="23.5" class="skipper-hand-lume" stroke-width="1.2" stroke-linecap="round" />
       </g>
-
-      <!-- Ponteiro Central de Segundos (Laranja Destaque) -->
       <g id="skipper-hand-second">
         <line x1="60" y1="73" x2="60" y2="17" stroke="#ff5a1f" stroke-width="1.5" stroke-linecap="round" />
         <circle cx="60" cy="60" r="3" fill="#ff5a1f" />
         <circle cx="60" cy="60" r="1.4" fill="url(#skipper-rose-gold)" />
       </g>
 
-      <!-- Reflexo do vidro -->
       <circle cx="60" cy="60" r="46" fill="url(#skipper-glass)" pointer-events="none" />
     </svg>
-  </div>
-
-  <!-- Botão opcional de alternância Dark / Light Mode -->
-  <button type="button" class="skipper-theme-btn" id="btn-toggle-theme" title="Alternar tema Claro/Escuro" aria-label="Alternar tema">
-    <span id="theme-icon">☀️</span>
   </button>
 </div>
-      <span class="badge-mode" title="Persistência local ativa antes da integração Supabase">● Modo Local (Pré-Supabase)</span>
-      <button type="button" class="btn btn-outline" id="btn-reset-demo" title="Restaurar dados iniciais">Resetar Demo</button>
-    </div>
-  </header>
-
-  <main class="container">
     <!-- KPIs PRINCIPAIS -->
     <section class="kpi-grid">
       <div class="card kpi-card">
