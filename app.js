@@ -695,3 +695,94 @@ byId('btn-reset-demo').addEventListener('click', () => {
 });
 
 document.addEventListener('DOMContentLoaded', renderAll);
+// =========================================================
+// RELÓGIO ANALÓGICO CARRERA SKIPPER + CONTROLE DE TEMA
+// =========================================================
+(function initSkipperClock() {
+  const ticksGroup = document.getElementById('skipper-ticks');
+  const handHour = document.getElementById('skipper-hand-hour');
+  const handMinute = document.getElementById('skipper-hand-minute');
+  const handSecond = document.getElementById('skipper-hand-second');
+  const subRegatta = document.getElementById('skipper-sub-regatta');
+  const subHours = document.getElementById('skipper-sub-hours');
+  const dateText = document.getElementById('skipper-date-text');
+
+  if (!ticksGroup || !handHour || !handMinute || !handSecond) return;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // 1. Gera os 60 traços da escala perimetral e os 12 marcadores de hora
+  for (let i = 0; i < 60; i++) {
+    const angle = i * 6;
+    const isHour = i % 5 === 0;
+    const line = document.createElementNS(SVG_NS, 'line');
+
+    // Pula o marcador das 6h para não sobrepor a janela de data
+    if (i === 30) continue;
+
+    line.setAttribute('x1', '60');
+    line.setAttribute('y1', isHour ? '16.5' : '16.8');
+    line.setAttribute('x2', '60');
+    line.setAttribute('y2', isHour ? '23.2' : '19.5');
+    line.setAttribute('stroke-width', isHour ? '2.1' : '0.8');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('class', isHour ? 'skipper-tick-major' : 'skipper-tick-minor');
+    line.setAttribute('transform', `rotate(${angle} 60 60)`);
+    ticksGroup.appendChild(line);
+  }
+
+  let ultimoDia = null;
+
+  // 2. Atualização contínua em tempo real (movimento suave)
+  function atualizarRelogio() {
+    const agora = new Date();
+    const ms = agora.getMilliseconds();
+    const segundos = agora.getSeconds() + ms / 1000;
+    const minutos = agora.getMinutes() + segundos / 60;
+    const horas = (agora.getHours() % 12) + minutos / 60;
+
+    const angSeg = segundos * 6;            // 360° / 60s
+    const angMin = minutos * 6;             // 360° / 60m
+    const angHora = horas * 30;             // 360° / 12h
+    const angRegata = (minutos % 15) * 24;  // Submostrador 3h (ciclo de 15 min)
+
+    handSecond.setAttribute('transform', `rotate(${angSeg} 60 60)`);
+    handMinute.setAttribute('transform', `rotate(${angMin} 60 60)`);
+    handHour.setAttribute('transform', `rotate(${angHora} 60 60)`);
+
+    if (subRegatta) subRegatta.setAttribute('transform', `rotate(${angRegata} 80.5 60)`);
+    if (subHours) subHours.setAttribute('transform', `rotate(${angHora} 39.5 60)`);
+
+    // Atualiza a janela de data às 6h apenas quando o dia muda
+    const diaAtual = agora.getDate();
+    if (dateText && diaAtual !== ultimoDia) {
+      dateText.textContent = String(diaAtual).padStart(2, '0');
+      ultimoDia = diaAtual;
+    }
+
+    requestAnimationFrame(atualizarRelogio);
+  }
+
+  requestAnimationFrame(atualizarRelogio);
+
+  // 3. Controle de Dark Mode / Light Mode sincronizado com localStorage
+  const THEME_KEY = 'dna_sports_theme';
+  const btnTheme = document.getElementById('btn-toggle-theme');
+  const themeIcon = document.getElementById('theme-icon');
+
+  function aplicarTema(tema) {
+    document.documentElement.setAttribute('data-theme', tema);
+    if (themeIcon) themeIcon.textContent = tema === 'light' ? '🌙' : '☀️';
+    localStorage.setItem(THEME_KEY, tema);
+  }
+
+  const temaSalvo = localStorage.getItem(THEME_KEY) || 'dark';
+  aplicarTema(temaSalvo);
+
+  if (btnTheme) {
+    btnTheme.addEventListener('click', () => {
+      const atual = document.documentElement.getAttribute('data-theme') || 'dark';
+      aplicarTema(atual === 'dark' ? 'light' : 'dark');
+    });
+  }
+})();
