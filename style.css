@@ -674,13 +674,10 @@ td {
 /* =========================================================
    RELÓGIO ANALÓGICO CARRERA SKIPPER (DARK & LIGHT MODE)
    ========================================================= */
-.skipper-header-widget {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .skipper-clock {
+  /* Ajuste o tamanho do relógio aqui */
+  --sk-size: 76px;
+
   /* Variáveis padrão: Dark Mode */
   --sk-dial-bg: #10131a;
   --sk-chapter-ring: rgba(243, 212, 176, 0.25);
@@ -696,116 +693,31 @@ td {
   --sk-date-text: #f8fafc;
   --sk-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
 
-  width: 64px;
-  height: 60px;
+  /* Reset de botão + proporção exata do SVG (128x120) */
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: var(--sk-size);
+  height: calc(var(--sk-size) * 0.9375);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   filter: drop-shadow(var(--sk-shadow));
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
 .skipper-clock:hover {
-  transform: scale(1.06);
+  transform: scale(1.07);
 }
 
-/* Reação automática ao Light Mode (suporta data-theme="light" ou classe .light) */
-:root[data-theme="light"] .skipper-clock,
-body.light .skipper-clock {
-  --sk-dial-bg: #f4f6f9;
-  --sk-chapter-ring: rgba(139, 86, 44, 0.35);
-  --sk-tick-minor: rgba(30, 41, 59, 0.42);
-  --sk-tick-major: #8b562c;
-  --sk-lume: #1e293b;
-  --sk-lume-glow: none;
-  --sk-brand: #475569;
-  --sk-subdial-bg: #e2e8f0;
-  --sk-subdial-rim: rgba(139, 86, 44, 0.55);
-  --sk-sub-hand: #1e293b;
-  --sk-date-bg: #ffffff;
-  --sk-date-text: #0f172a;
-  --sk-shadow: 0 5px 14px rgba(15, 23, 42, 0.2);
+.skipper-clock:active {
+  transform: scale(0.95);
 }
 
-.skipper-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.skipper-dial-bg { fill: var(--sk-dial-bg); transition: fill 0.25s ease; }
-.skipper-chapter-ring { stroke: var(--sk-chapter-ring); }
-.skipper-brand-label {
-  fill: var(--sk-brand);
-  font-size: 5.2px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-}
-
-.skipper-tick-minor { stroke: var(--sk-tick-minor); }
-.skipper-tick-major { stroke: var(--sk-tick-major); }
-
-.skipper-subdial-rim { fill: none; stroke: var(--sk-subdial-rim); }
-.skipper-subdial-bg { fill: var(--sk-subdial-bg); stroke: var(--sk-subdial-rim); transition: fill 0.25s ease; }
-.skipper-sub-tick { stroke: var(--sk-tick-minor); stroke-width: 0.9; }
-.skipper-sub-hand { stroke: var(--sk-sub-hand); }
-
-.skipper-date-box { fill: var(--sk-date-bg); stroke: var(--sk-subdial-rim); transition: fill 0.25s ease; }
-.skipper-date-text {
-  fill: var(--sk-date-text);
-  font-size: 7.2px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-}
-
-.skipper-hand-lume {
-  stroke: var(--sk-lume);
-  filter: var(--sk-lume-glow);
-}
-
-/* Botão compacto de alternância de tema */
-.skipper-theme-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  transition: transform 0.15s ease, border-color 0.2s ease;
-}
-
-.skipper-theme-btn:hover {
-  border-color: var(--gold);
-  transform: translateY(-1px);
-}
-
-/* Tema Claro opcional para o restante do dashboard (caso ative o botão) */
-:root[data-theme="light"] {
-  --bg: #f1f5f9;
-  --surface: #ffffff;
-  --surface-2: #e2e8f0;
-  --border: rgba(15, 23, 42, 0.12);
-  --text: #0f172a;
-  --muted: #475569;
-}
-
-/* Responsividade no mobile */
 @media (max-width: 560px) {
   .skipper-clock {
-    width: 54px;
-    height: 50px;
-  }
-  .header-actions {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    --sk-size: 62px;
   }
 }
