@@ -26,6 +26,7 @@ body {
   color: var(--text);
   min-height: 100vh;
   padding-bottom: 48px;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .top-accent-bar {
@@ -89,7 +90,7 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .badge-mode {
@@ -117,6 +118,7 @@ body {
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 /* KPIs */
@@ -562,16 +564,6 @@ td {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
 }
 
-@media (max-width: 900px) {
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .product-section, .ops-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 560px) {
-  .topbar { flex-direction: column; align-items: flex-start; }
-  .product-showcase { flex-direction: column; text-align: center; }
-  .price-tiers, .form-row, .form-row-3, .action-buttons-row { grid-template-columns: 1fr; }
-}
 /* =========================================================
    5 MODELOS: CHIPS DE ESTOQUE & ABAS DA VITRINE
    ========================================================= */
@@ -668,12 +660,14 @@ td {
   justify-content: flex-end;
 }
 
-@media (max-width: 900px) {
-  .model-stock-grid { grid-template-columns: repeat(2, 1fr); }
-}
 /* =========================================================
-   RELÓGIO ANALÓGICO CARRERA SKIPPER (DARK & LIGHT MODE)
+   RELÓGIO ANALÓGICO CARRERA SKIPPER (CLICÁVEL PARA TEMA)
    ========================================================= */
+.skipper-header-widget {
+  display: inline-flex;
+  align-items: center;
+}
+
 .skipper-clock {
   /* Ajuste o tamanho do relógio aqui */
   --sk-size: 76px;
@@ -693,7 +687,6 @@ td {
   --sk-date-text: #f8fafc;
   --sk-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
 
-  /* Reset de botão + proporção exata do SVG (128x120) */
   background: none;
   border: none;
   padding: 0;
@@ -716,8 +709,104 @@ td {
   transform: scale(0.95);
 }
 
+:root[data-theme="light"] .skipper-clock,
+body.light .skipper-clock {
+  --sk-dial-bg: #f4f6f9;
+  --sk-chapter-ring: rgba(139, 86, 44, 0.35);
+  --sk-tick-minor: rgba(30, 41, 59, 0.42);
+  --sk-tick-major: #8b562c;
+  --sk-lume: #1e293b;
+  --sk-lume-glow: none;
+  --sk-brand: #475569;
+  --sk-subdial-bg: #e2e8f0;
+  --sk-subdial-rim: rgba(139, 86, 44, 0.55);
+  --sk-sub-hand: #1e293b;
+  --sk-date-bg: #ffffff;
+  --sk-date-text: #0f172a;
+  --sk-shadow: 0 5px 14px rgba(15, 23, 42, 0.2);
+}
+
+.skipper-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.skipper-dial-bg { fill: var(--sk-dial-bg); transition: fill 0.25s ease; }
+.skipper-chapter-ring { stroke: var(--sk-chapter-ring); }
+.skipper-brand-label {
+  fill: var(--sk-brand);
+  font-size: 5.2px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.skipper-tick-minor { stroke: var(--sk-tick-minor); }
+.skipper-tick-major { stroke: var(--sk-tick-major); }
+
+.skipper-subdial-rim { fill: none; stroke: var(--sk-subdial-rim); }
+.skipper-subdial-bg { fill: var(--sk-subdial-bg); stroke: var(--sk-subdial-rim); transition: fill 0.25s ease; }
+.skipper-sub-tick { stroke: var(--sk-tick-minor); stroke-width: 0.9; }
+.skipper-sub-hand { stroke: var(--sk-sub-hand); }
+
+.skipper-date-box { fill: var(--sk-date-bg); stroke: var(--sk-subdial-rim); transition: fill 0.25s ease; }
+.skipper-date-text {
+  fill: var(--sk-date-text);
+  font-size: 7.2px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.skipper-hand-lume {
+  stroke: var(--sk-lume);
+  filter: var(--sk-lume-glow);
+}
+
+/* =========================================================
+   LIGHT MODE DO DASHBOARD
+   ========================================================= */
+:root[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.12);
+  --text: #0f172a;
+  --muted: #475569;
+}
+
+:root[data-theme="light"] .card {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .product-showcase {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+:root[data-theme="light"] .badge-mode {
+  color: #8f6b22;
+  background: rgba(212, 175, 55, 0.16);
+}
+
+:root[data-theme="light"] .status-pago {
+  color: #15803d;
+}
+
+:root[data-theme="light"] .status-pendente {
+  color: #b45309;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .model-stock-grid { grid-template-columns: repeat(2, 1fr); }
+  .product-section, .ops-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 560px) {
-  .skipper-clock {
-    --sk-size: 62px;
-  }
+  .topbar { flex-direction: column; align-items: flex-start; }
+  .header-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .skipper-clock { --sk-size: 62px; }
+  .product-showcase { flex-direction: column; text-align: center; }
+  .price-tiers, .form-row, .form-row-3, .action-buttons-row { grid-template-columns: 1fr; }
 }
