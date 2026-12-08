@@ -765,14 +765,17 @@ document.addEventListener('DOMContentLoaded', renderAll);
 
   requestAnimationFrame(atualizarRelogio);
 
-  // 3. Controle de Dark Mode / Light Mode sincronizado com localStorage
+  // 3. Controle de Dark Mode / Light Mode ao clicar no relógio
   const THEME_KEY = 'dna_sports_theme';
   const btnTheme = document.getElementById('btn-toggle-theme');
-  const themeIcon = document.getElementById('theme-icon');
 
   function aplicarTema(tema) {
     document.documentElement.setAttribute('data-theme', tema);
-    if (themeIcon) themeIcon.textContent = tema === 'light' ? '🌙' : '☀️';
+    if (btnTheme) {
+      btnTheme.title = tema === 'light'
+        ? 'Clique para ativar o Modo Escuro'
+        : 'Clique para ativar o Modo Claro';
+    }
     localStorage.setItem(THEME_KEY, tema);
   }
 
@@ -785,4 +788,3 @@ document.addEventListener('DOMContentLoaded', renderAll);
       aplicarTema(atual === 'dark' ? 'light' : 'dark');
     });
   }
-})();
